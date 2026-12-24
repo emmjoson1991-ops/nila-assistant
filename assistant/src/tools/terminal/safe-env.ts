@@ -42,6 +42,8 @@ export const SAFE_ENV_VARS = [
   "VELLUM_SLOW_QUERY_THRESHOLD_MS",
   "VELLUM_DEVICE_ID",
   "VELLUM_DISABLE_PLATFORM",
+  "NILA_ROUTER_CACHE",
+  // Codex credential read-through is confined to the daemon.
   "VELLUM_ENVIRONMENT",
   "VELLUM_TEST_LOG_LEVEL",
 

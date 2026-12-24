@@ -2008,6 +2008,7 @@ async function main() {
   }
 
   const server = Bun.serve({
+    hostname: "127.0.0.1",
     port: config.port,
     idleTimeout: 0,
     // Match the daemon's 512 MB limit (assistant/src/runtime/http-server.ts)

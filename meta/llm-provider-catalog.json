@@ -312,6 +312,28 @@
           }
         },
         {
+          "id": "gpt-6.2-astra",
+          "displayName": "GPT-6.2 Astra",
+          "contextWindowTokens": 872000,
+          "maxOutputTokens": 8192,
+          "defaultContextWindowTokens": 272000,
+          "longContextMode": "native-model",
+          "supportsThinking": true,
+          "supportsVision": true,
+          "supportsToolUse": true
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "displayName": "GPT-6.2 Sol",
+          "contextWindowTokens": 872000,
+          "maxOutputTokens": 8192,
+          "defaultContextWindowTokens": 500000,
+          "longContextMode": "native-model",
+          "supportsThinking": true,
+          "supportsVision": true,
+          "supportsToolUse": true
+        },
+        {
           "id": "gpt-6.1-sol",
           "displayName": "GPT-6.1 Sol",
           "contextWindowTokens": 1050000,

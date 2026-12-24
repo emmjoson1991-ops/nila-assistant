@@ -33,6 +33,7 @@ export interface LlmCatalogModel {
    */
   vendor?: string;
   supportsThinking?: boolean;
+  supportsEffort?: boolean;
   adaptiveThinkingOnly?: boolean;
   thinkingFloor?: "minimal" | "low";
   /**
@@ -189,6 +190,22 @@ export const MODELS_BY_PROVIDER = {
       maxOutputTokens: 128_000,
       supportsThinking: true,
       longContextPricingThresholdTokens: 272_000,
+    },
+    {
+      id: "gpt-6.2-astra",
+      displayName: "GPT-6.2 Astra",
+      contextWindowTokens: 872000,
+      defaultContextWindowTokens: 272000,
+      maxOutputTokens: 8192,
+      supportsThinking: true,
+    },
+    {
+      id: "gpt-6.2-sol",
+      displayName: "GPT-6.2 Sol",
+      contextWindowTokens: 872000,
+      defaultContextWindowTokens: 500000,
+      maxOutputTokens: 8192,
+      supportsThinking: true,
     },
     {
       id: "gpt-6.1-sol",
@@ -1317,6 +1334,14 @@ export const MODELS_BY_PROVIDER = {
   "openai-compatible": [],
 } as const satisfies Record<string, readonly LlmCatalogModel[]>;
 
+// The private edge injects a validated, last-known-good catalog before app startup.
+const discovered = (
+  globalThis as { __VELLUM_CONFIG__?: { nilaModels?: LlmCatalogModel[] } }
+).__VELLUM_CONFIG__?.nilaModels;
+if (Array.isArray(discovered) && discovered.length) {
+  Object.assign(MODELS_BY_PROVIDER, { openrouter: discovered });
+}
+
 export type LlmProviderId = keyof typeof MODELS_BY_PROVIDER;
 
 export const DEFAULT_MODEL_BY_PROVIDER: Record<LlmProviderId, string> = {
@@ -1515,6 +1540,8 @@ export function getManagedUpstreamForModel(
 // the settings domain re-exports it from codex-subscription-models.
 export const CODEX_SUBSCRIPTION_MODEL_IDS: ReadonlySet<string> = new Set([
   "gpt-6.3-astra",
+  "gpt-6.2-astra",
+  "gpt-6.2-sol",
   "gpt-6.1-sol",
   "gpt-6.1-terra",
   "gpt-6-astra",

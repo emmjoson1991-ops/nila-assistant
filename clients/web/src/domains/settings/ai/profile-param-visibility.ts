@@ -173,6 +173,12 @@ function supportsEffort(
   if (provider === "openai") {
     return isOpenAIGptReasoningFamily(modelId);
   }
+  if (provider === "openrouter") {
+    const effort = findCatalogModel(provider, modelId)?.supportsEffort;
+    if (effort !== undefined) {
+      return effort;
+    }
+  }
   if (provider === "openrouter" || provider === "vercel-ai-gateway") {
     if (isVendorPrefixedAnthropicModel(modelId)) {
       return !modelId.includes("haiku") && supportsThinking;

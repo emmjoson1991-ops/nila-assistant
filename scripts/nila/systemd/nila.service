@@ -1,0 +1,24 @@
+[Unit]
+Description=Nila local backend
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=@USER@
+WorkingDirectory=@REPO@
+Environment=HOME=@HOME@ VELLUM_DISABLE_PLATFORM=true PATH=@PATH@
+Environment=NILA_ROUTER_CACHE=@DIR@/catalog.json
+EnvironmentFile=-@HOME@/.config/nila/backend.env
+UMask=0077
+NoNewPrivileges=yes
+ReadOnlyPaths=-@HOME@/.codex
+InaccessiblePaths=-@HOME@/.config/nila
+ExecStart=@HOME@/.bun/bin/vellum wake nila
+ExecStop=@HOME@/.bun/bin/vellum sleep nila --force
+StandardOutput=append:@DIR@/backend.log
+StandardError=inherit
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target

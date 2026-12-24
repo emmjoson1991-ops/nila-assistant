@@ -1,3 +1,5 @@
+import { readFileSync, statSync } from "node:fs";
+
 import { PLATFORM_PROVIDER_META } from "./platform-proxy/constants.js";
 
 export type LongContextMode =
@@ -491,6 +493,30 @@ const RAW_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
             },
           ],
         },
+      },
+      {
+        id: "gpt-6.2-astra",
+        displayName: "GPT-6.2 Astra",
+        contextWindowTokens: 872000,
+        defaultContextWindowTokens: 272000,
+        maxOutputTokens: 8192,
+        supportsThinking: true,
+        supportsVision: true,
+        supportsToolUse: true,
+        maxEffort: "max",
+        supportedEfforts: ["low", "medium", "high", "xhigh", "max"],
+      },
+      {
+        id: "gpt-6.2-sol",
+        displayName: "GPT-6.2 Sol",
+        contextWindowTokens: 872000,
+        defaultContextWindowTokens: 500000,
+        maxOutputTokens: 8192,
+        supportsThinking: true,
+        supportsVision: true,
+        supportsToolUse: true,
+        maxEffort: "max",
+        supportedEfforts: ["low", "medium", "high", "xhigh", "max"],
       },
       {
         id: "gpt-6.1-sol",
@@ -2984,6 +3010,35 @@ export const PROVIDER_CATALOG: ProviderCatalogEntry[] =
     // the Platform auth-type dropdown in the clients.
     supportsPlatformAuth: PLATFORM_PROVIDER_META[entry.id]?.managed === true,
   }));
+
+// Optional per-install metadata cache. Keep curated defaults on first-run failure.
+const cachePath = process.env.NILA_ROUTER_CACHE;
+if (cachePath) {
+  const router = PROVIDER_CATALOG.find((p) => p.id === "openrouter")!;
+  let last = -1;
+  function refresh(path: string) {
+    try {
+      const version = statSync(path).mtimeMs;
+      if (version === last) {
+        return;
+      }
+      const models = JSON.parse(readFileSync(path, "utf8"));
+      if (
+        !Array.isArray(models) ||
+        !models.length ||
+        !models.every((m) => typeof m?.id === "string")
+      ) {
+        return;
+      }
+      router.models = models.map(catalogModel);
+      last = version;
+    } catch {
+      /* Retain last known catalog during an outage. */
+    }
+  }
+  refresh(cachePath);
+  setInterval(refresh, 60000, cachePath).unref();
+}
 
 /**
  * Providers that are routing identities rather than catalog owners. Mirrors

@@ -1,0 +1,20 @@
+[Unit]
+Description=Nila owner browser pairing
+After=nila.service
+Wants=nila.service
+
+[Service]
+User=@USER@
+WorkingDirectory=@REPO@
+EnvironmentFile=@HOME@/.config/nila/edge.env
+ExecStart=@HOME@/.bun/bin/bun scripts/nila/start.ts
+NoNewPrivileges=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+Restart=on-failure
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

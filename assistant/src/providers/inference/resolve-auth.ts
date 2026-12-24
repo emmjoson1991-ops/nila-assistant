@@ -102,7 +102,12 @@ export async function resolveAuth(
 
       const { getValidCodexAccessToken } =
         await import("./codex-token-refresh.js");
-      const token = await getValidCodexAccessToken(credentialPrefix);
+      const token =
+        credentialPrefix === "credential/nila-codex"
+          ? (provider === "openai" || provider === "chatgpt") && !opts.baseUrl
+            ? (await import("./nila-codex.js")).currentCodexBearer()
+            : null
+          : await getValidCodexAccessToken(credentialPrefix);
 
       if (!token) {
         return {

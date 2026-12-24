@@ -246,10 +246,11 @@ function startHealthServer(
   signal: AbortSignal,
   credentialDeps: CredentialRouteDeps | null,
 ): ReturnType<typeof Bun.serve> {
-  // Listen on every interface so kubelet httpGet probes can hit the pod IP.
+  // This private deployment accepts only local health probes.
   // Credential CRUD, metadata, and log export stay loopback-only: assistant
   // and gateway in this pod call http://localhost:<CES_HEALTH_PORT>.
   const server = Bun.serve({
+    hostname: "127.0.0.1",
     port,
     async fetch(req, httpServer) {
       const url = new URL(req.url);

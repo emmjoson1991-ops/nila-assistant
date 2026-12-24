@@ -1,0 +1,13 @@
+[Unit]
+Description=Nila public model metadata
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+NoNewPrivileges=yes
+UMask=0077
+WorkingDirectory=@REPO@
+EnvironmentFile=@HOME@/.config/nila/edge.env
+ExecStart=@HOME@/.bun/bin/bun scripts/nila/discover.ts @DIR@/catalog.json
+ExecStart=@HOME@/.bun/bin/bun scripts/nila/edge.ts --index-only

@@ -1,0 +1,17 @@
+[Unit]
+Description=Nila private edge
+After=nila.service
+Wants=nila.service
+
+[Service]
+User=@USER@
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=@REPO@
+EnvironmentFile=@HOME@/.config/nila/edge.env
+ExecStartPre=@HOME@/.bun/bin/bun scripts/nila/edge.ts
+ExecStart=@NGINX@ -p @DIR@ -c @DIR@/edge.conf -g "daemon off;"
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
